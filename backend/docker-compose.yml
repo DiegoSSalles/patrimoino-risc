@@ -1,0 +1,42 @@
+version: '3.9'
+
+services:
+  # 1. Serviço da sua API FastAPI
+  api:
+    # Constrói a imagem a partir do Dockerfile no diretório atual ('.')
+    build: .
+    # Carrega as variáveis de ambiente do arquivo .env
+    env_file:
+      - .env
+    # Mapeia a porta 8000 do host para a porta 8000 do container
+    ports:
+      - "8000:8000"
+    # Define de qual serviço este depende
+    depends_on:
+      db:
+        # 'condition: service_healthy' é a melhor prática
+        # A API só vai iniciar DEPOIS que o 'healthcheck' do 'db' passar
+        condition: service_healthy
+
+  # 2. Serviço do Banco de Dados (PostgreSQL)
+  db:
+    # Imagem oficial do Postgres (use 'mysql' se for o caso)
+    image: postgres:15-alpine
+    # Carrega as variáveis de ambiente do .env para configurar o Postgres
+    env_file:
+      - .env
+    # Mapeia um "volume" para persistir os dados do banco
+    # Mesmo que você destrua o container, seus dados estarão salvos
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    # Verificação de saúde: O Docker vai rodar este comando
+    # para saber se o banco está pronto para aceitar conexões
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+# Define os volumes nomeados (para persistência)
+volumes:
+  postgres_data:
