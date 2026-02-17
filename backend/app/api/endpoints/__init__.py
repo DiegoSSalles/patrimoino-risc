@@ -6,6 +6,8 @@ from .login import router as login_router
 from .roles import router as roles_router
 from .user_roles import router as user_roles_router
 from .users import router as users_router
+from .departamentos import router as departamentos_router
+from .patrimonios import router as patrimonios_router
 
 routers = APIRouter()
 
@@ -14,3 +16,6 @@ routers.include_router(file_router)
 routers.include_router(roles_router)
 routers.include_router(users_router)
 routers.include_router(user_roles_router)
+routers.include_router(departamentos_router)
+routers.include_router(patrimonios_router)
+

@@ -112,3 +112,62 @@ class UsersService:
         session.commit()
 
         return user_to_delete
+
+    @staticmethod
+    def create_user_multistep(schema_data: schema.PostUsuarioMultiStep, session: _db):
+        """Cria um novo usuário via cadastro Multi-Step.
+
+        Este método:
+        1. Cria o usuário com os dados pessoais e credenciais
+        2. Vincula ao departamento especificado
+        3. Atribui as roles/permissões (se fornecidas)
+
+        Args:
+            schema_data (PostUsuarioMultiStep): Dados completos das 2 etapas.
+            session (Session): Sessão da transação com o banco de dados.
+
+        Returns:
+            Users: O objeto Users recém-criado e salvo no banco.
+        """
+        # Extrair dados do schema
+        user_data = schema_data.model_dump(exclude={"role_ids"})
+        role_ids = schema_data.role_ids
+        
+        # Criar usuário
+        new_user = models.Users(**user_data)
+        session.add(new_user)
+        session.flush()  # Para obter o ID antes do commit
+        
+        # Atribuir roles se fornecidas
+        if role_ids:
+            for role_id in role_ids:
+                user_role = models.UserRoles(
+                    user_id=new_user.id,
+                    role_id=role_id
+                )
+                session.add(user_role)
+        
+        session.commit()
+        session.refresh(new_user)
+        
+        return new_user
+
+    @staticmethod
+    def get_user_completo(user: models.Users) -> dict:
+        """Converte um usuário para o schema GetUsuarioCompleto com nome do departamento.
+        
+        Args:
+            user (Users): Objeto Users do banco.
+            
+        Returns:
+            dict: Dados formatados para GetUsuarioCompleto.
+        """
+        return {
+            "id": user.id,
+            "full_name": user.full_name,
+            "email": user.email,
+            "cpf": user.cpf,
+            "active": user.active,
+            "departamento_id": user.departamento_id,
+            "departamento_nome": user.departamento.nome if user.departamento else None
+        }

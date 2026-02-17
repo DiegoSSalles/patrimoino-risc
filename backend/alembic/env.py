@@ -7,7 +7,7 @@ from app import core
 from app.db.base_class import Base
 
 # Importar todos os models para que o Alembic os detecte
-from app.models import Users, Roles, UserRoles
+from app.models import Users, Roles, UserRoles, Departamentos
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

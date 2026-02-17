@@ -25,6 +25,9 @@ services:
     # Carrega as variáveis de ambiente do .env para configurar o Postgres
     env_file:
       - .env
+    # Expõe a porta 5432 do container para o host (localhost)
+    ports:
+      - "5432:5432"
     # Mapeia um "volume" para persistir os dados do banco
     # Mesmo que você destrua o container, seus dados estarão salvos
     volumes:

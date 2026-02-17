@@ -4,3 +4,5 @@ from .roles_schema import *
 from .types_annotated import *
 from .user_roles_schema import *
 from .users_schema import *
+from .departamentos_schema import *
+from .patrimonios_schema import *
